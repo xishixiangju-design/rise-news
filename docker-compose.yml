@@ -1,0 +1,85 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: rise-news-mysql
+    restart: unless-stopped
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: rise_news
+      MYSQL_USER: rise_user
+      MYSQL_PASSWORD: rise_password
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    networks:
+      - rise-network
+
+  redis:
+    image: redis:7.0-alpine
+    container_name: rise-news-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - rise-network
+
+  elasticsearch:
+    image: elasticsearch:8.10.2
+    container_name: rise-news-es
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    networks:
+      - rise-network
+
+  backend:
+    build:
+      context: ./rise-news-back
+      dockerfile: Dockerfile
+    container_name: rise-news-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - TZ=Asia/Shanghai
+    depends_on:
+      - mysql
+      - redis
+      - elasticsearch
+    networks:
+      - rise-network
+
+  frontend:
+    build:
+      context: ./rise-news-front
+      dockerfile: Dockerfile
+    container_name: rise-news-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - rise-network
+
+networks:
+  rise-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  redis_data:
+  es_data:

@@ -1,0 +1,42 @@
+/* Reset and Base Styles */
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  background-color: #f5f6f6; /* Yahoo Japan typical light gray background */
+  font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; /* Japanese standard fonts */
+  color: #333;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Links */
+a {
+  color: #0044cc;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Common Layout Containers */
+.container {
+  width: 1000px;
+  margin: 0 auto;
+}
+
+/* Utilities */
+.flex {
+  display: flex;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
